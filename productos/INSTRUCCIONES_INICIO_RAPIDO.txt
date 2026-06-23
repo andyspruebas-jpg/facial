@@ -1,0 +1,265 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                  🚀 INICIO RÁPIDO - CREADOR DE PRODUCTOS                   ║
+║                                                                            ║
+║                    Sistemas de Skincare Coreano para AISIA                 ║
+║                                                                            ║
+║                              58 PRODUCTOS                                 ║
+║                        5 MARCAS PREMIUM COREANAS                          ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📋 ARCHIVOS INCLUIDOS:
+─────────────────────────────────────────────────────────────────────────────
+
+  ✓ create_korean_products.js       - Script principal de creación
+  ✓ productos_completos.json        - Base de datos de 58 productos
+  ✓ README.md                       - Documentación completa
+  ✓ OBTENER_CREDENCIALES.md         - Guía para obtener credenciales
+  ✓ PRODUCTOS_LISTADO.md            - Lista detallada de todos los productos
+  ✓ config.example.json             - Plantilla de configuración
+  ✓ INSTRUCCIONES_INICIO_RAPIDO.txt - Este archivo
+
+
+⚡ PASOS RÁPIDOS (5 MINUTOS):
+─────────────────────────────────────────────────────────────────────────────
+
+1. OBTENER CREDENCIALES
+   ├─ Lee: OBTENER_CREDENCIALES.md
+   ├─ Necesitas:
+   │  ├─ BEARER_TOKEN (desde DevTools o Dashboard)
+   │  ├─ TENANT_ID (ID de tu organización)
+   │  ├─ USER_ID (ID de tu usuario)
+   │  └─ API_BASE (usualmente https://aisiausa.umersoft.com)
+   └─ Tiempo: ~3-5 minutos
+
+
+2. CONFIGURAR SCRIPT
+   ├─ Abre: create_korean_products.js
+   ├─ Localiza: const CONFIG = { ... }
+   ├─ Reemplaza los valores vacíos:
+   │  - BEARER_TOKEN: 'tu_token_aqui'
+   │  - TENANT_ID: 'tu_tenant_id'
+   │  - USER_ID: 'tu_user_id'
+   └─ Guarda el archivo
+
+
+3. EJECUTAR
+   ├─ Terminal/Cmd en el directorio del script
+   ├─ Comando: node create_korean_products.js
+   └─ Tiempo: ~1-2 minutos (depende de 58 productos)
+
+
+4. REVISAR RESULTADOS
+   ├─ Busca el archivo: creation_report.json
+   ├─ Verifica:
+   │  ├─ "successful": 58 (todos creados)
+   │  ├─ "failed": 0 (sin errores)
+   │  └─ "timestamp": fecha/hora
+   └─ En AISIA: Ve a Productos y verifica que aparezcan
+
+
+📊 RESUMEN DE PRODUCTOS:
+─────────────────────────────────────────────────────────────────────────────
+
+  TOCOBO          →  10 productos   ($8-$42)
+  HATHERINE       →  4 productos    ($5-$16)
+  BOJ             →  18 productos   ($6-$55)
+  MEDICUBE        →  8 productos    ($38-$68)
+  SKIN 1004       →  18 productos   ($8-$32)
+  ───────────────────────────────
+  TOTAL           →  58 productos   ($5-$68)
+
+
+🔑 CREDENCIALES - DÓNDE OBTENERLAS:
+─────────────────────────────────────────────────────────────────────────────
+
+┌─ BEARER_TOKEN ──────────────────────────────────────────────────────────┐
+│                                                                          │
+│ 1. Abre AISIA en navegador                                             │
+│ 2. Abre DevTools (F12)                                                 │
+│ 3. Ve a Network tab                                                    │
+│ 4. Busca cualquier petición POST                                       │
+│ 5. En Headers → Authorization: Bearer [COPIA ESTO]                    │
+│                                                                          │
+│ O busca en: Configuración → API → Tokens                              │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌─ TENANT_ID ──────────────────────────────────────────────────────────────┐
+│                                                                          │
+│ 1. Ve a Configuración → Organización                                   │
+│ 2. Busca "Organization ID" o "jgbm"                                    │
+│ 3. Copia el valor (ej: org_123456)                                     │
+│                                                                          │
+│ O desde DevTools:                                                       │
+│ 1. Consola (F12 → Console)                                             │
+│ 2. JSON.parse(localStorage.getItem('user'))                            │
+│ 3. Busca el campo con el ID                                            │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌─ USER_ID ────────────────────────────────────────────────────────────────┐
+│                                                                          │
+│ 1. Ve a Mi Cuenta o Perfil                                             │
+│ 2. Busca "User ID" o "rybm"                                            │
+│ 3. Copia el valor                                                       │
+│                                                                          │
+│ O desde Network tab:                                                    │
+│ 1. Cualquier petición POST a /api/Mojing/...                           │
+│ 2. Request Body → Busca "rybm"                                         │
+│ 3. Copia su valor                                                       │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+⚙️ CONFIGURACIÓN DETALLADA:
+─────────────────────────────────────────────────────────────────────────────
+
+En create_korean_products.js, actualiza:
+
+  const CONFIG = {
+    API_BASE: 'https://aisiausa.umersoft.com',  ← URL de tu servidor
+    BEARER_TOKEN: '',                             ← Token de auth (REQUERIDO)
+    TENANT_ID: '',                                ← ID organización (REQUERIDO)
+    USER_ID: '',                                  ← ID usuario (REQUERIDO)
+  };
+
+Todos los campos deben estar rellenados (no pueden estar vacíos).
+
+
+🚀 EJECUTAR SCRIPT:
+─────────────────────────────────────────────────────────────────────────────
+
+  $ node create_korean_products.js
+
+Salida esperada:
+  
+  ============================================================
+  🚀 CREADOR DE PRODUCTOS COREANOS PARA AISIA
+  ============================================================
+  
+  📍 Configuración:
+     API Base: https://aisiausa.umersoft.com
+     Tenant ID: tenant_123456
+     User ID: user_789012
+  
+  📦 Productos a crear: 58
+  
+  [1/58] TOCOBO - TONICO LIMON AHA BHA 150ML... ✅
+  [2/58] TOCOBO - ESSENCIA BIFIDA 50ML... ✅
+  ...
+  [58/58] SKIN 1004 - LECHE LIMPIADORA... ✅
+  
+  ============================================================
+  📊 RESUMEN
+  ============================================================
+     ✅ Exitosos: 58
+     ❌ Errores: 0
+     📦 Total: 58
+  
+  ============================================================
+
+
+📄 REPORTE GENERADO:
+─────────────────────────────────────────────────────────────────────────────
+
+  El script crea automáticamente: creation_report.json
+
+  Contiene:
+  ├─ timestamp: cuándo se ejecutó
+  ├─ totalProducts: 58
+  ├─ successful: cantidad de éxitos
+  ├─ failed: cantidad de errores
+  ├─ successDetails: lista de productos creados
+  └─ errorDetails: detalles de errores (si los hay)
+
+
+🔧 SOLUCIONAR PROBLEMAS:
+─────────────────────────────────────────────────────────────────────────────
+
+❌ Error: "BEARER_TOKEN no está configurado"
+   → Verifica que el CONFIG tenga el token completo
+   → No debe estar vacío
+
+❌ Error: "Status 401 - Unauthorized"
+   → Token expirado o inválido
+   → Obtén uno nuevo desde el Dashboard
+
+❌ Error: "Status 403 - Forbidden"
+   → Token sin permisos suficientes
+   → Verifica los permisos del usuario
+
+❌ Error: "Status 400 - Bad Request"
+   → TENANT_ID o USER_ID inválido
+   → Verifica los valores en CONFIG
+
+❌ "Conexión rechazada"
+   → API_BASE incorrecto
+   → El servidor no está disponible
+   → Verifica tu conexión a internet
+
+
+📞 RECURSOS:
+─────────────────────────────────────────────────────────────────────────────
+
+  README.md
+  └─ Documentación técnica completa
+  └─ Explicación de cada campo
+  └─ Troubleshooting detallado
+
+  OBTENER_CREDENCIALES.md
+  └─ Guía paso a paso para obtener credenciales
+  └─ Múltiples formas de obtenerlas
+  └─ Ejemplos prácticos
+
+  PRODUCTOS_LISTADO.md
+  └─ Lista completa de 58 productos
+  └─ Especificaciones de cada uno
+  └─ Estadísticas y recomendaciones
+
+  productos_completos.json
+  └─ Base de datos JSON con todos los productos
+  └─ Puedes editarla para agregar más
+
+
+✅ CHECKLIST ANTES DE EJECUTAR:
+─────────────────────────────────────────────────────────────────────────────
+
+  ☐ He leído OBTENER_CREDENCIALES.md
+  ☐ Tengo mi BEARER_TOKEN (no vacío)
+  ☐ Tengo mi TENANT_ID
+  ☐ Tengo mi USER_ID
+  ☐ Sé cuál es mi API_BASE
+  ☐ He actualizado CONFIG en create_korean_products.js
+  ☐ Guardé el archivo
+  ☐ Tengo Node.js 14+ instalado (node --version)
+  ☐ Los archivos están en el mismo directorio
+  ☐ He verificado las credenciales desde el navegador
+
+
+🎯 PRÓXIMOS PASOS:
+─────────────────────────────────────────────────────────────────────────────
+
+  1. Una vez ejecutado correctamente:
+     └─ Los 58 productos aparecerán en AISIA
+     └─ Estarán disponibles para asignar a clientes
+     └─ Podrás editarlos si es necesario
+
+  2. Para agregar más productos:
+     └─ Edita productos_completos.json
+     └─ Agrega nuevos elementos al array
+     └─ Ejecuta el script nuevamente
+
+  3. Para usar diferente configuración:
+     └─ Copia create_korean_products.js
+     └─ Cambia el CONFIG
+     └─ Ejecuta versión modificada
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+                        ¡Listo para comenzar!
+                    
+                   node create_korean_products.js
+
+═════════════════════════════════════════════════════════════════════════════
+
+Última actualización: 2024
+Productos: 58 | Marcas: 5 | Precio: $5-$68
+

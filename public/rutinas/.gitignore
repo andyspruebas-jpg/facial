@@ -1,0 +1,5 @@
+# Ignorar todos los PDFs generados
+*.pdf
+
+# Mantener esta carpeta en git
+!.gitignore

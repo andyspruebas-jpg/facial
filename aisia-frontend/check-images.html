@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verificador de Imágenes</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #00ff00;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+        }
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Verificador de Imágenes de Productos</h1>
+    <p>Pega las URLs de las imágenes aquí (una por línea):</p>
+    <textarea id="urls" rows="10" cols="80" style="width: 100%; background: #0a0a0a; color: #00ff00; border: 1px solid #333; padding: 10px;">
+https://android-cfy-images-usa.oss-accelerate.aliyuncs.com/0784565c-7337-43c8-9fdc-355d2ac51e72/src/f8873395-b322-4868-c515-d6ab5ba02ed7descarga%20(4).jpg
+    </textarea>
+    <br><br>
+    <button onclick="checkImages()" style="padding: 10px 20px; background: #00ff00; color: #000; border: none; cursor: pointer;">
+        Verificar Imágenes
+    </button>
+    <div id="results"></div>
+
+    <script>
+        async function checkImages() {
+            const urls = document.getElementById('urls').value.split('\n').filter(u => u.trim());
+            const results = document.getElementById('results');
+            results.innerHTML = '<h2>Resultados:</h2>';
+
+            for (const url of urls) {
+                if (!url.trim()) continue;
+
+                const div = document.createElement('div');
+                div.className = 'result';
+
+                try {
+                    // Método 1: Fetch con no-cors
+                    const response = await fetch(url, { mode: 'no-cors' });
+                    div.innerHTML = `
+                        <div class="warning">⚠️ ${url}</div>
+                        <div>Status: Opaque (CORS bloqueado pero URL accesible)</div>
+                    `;
+
+                    // Método 2: Intentar cargar como imagen
+                    const img = new Image();
+                    img.onload = () => {
+                        div.innerHTML = `
+                            <div class="success">✅ ${url}</div>
+                            <div>Dimensiones: ${img.width}x${img.height}</div>
+                            <img src="${url}" style="max-width: 200px; margin-top: 10px;">
+                        `;
+                    };
+                    img.onerror = () => {
+                        div.innerHTML = `
+                            <div class="error">❌ ${url}</div>
+                            <div>Error: No se pudo cargar (404 o CORS)</div>
+                        `;
+                    };
+                    img.src = url;
+
+                } catch (error) {
+                    div.innerHTML = `
+                        <div class="error">❌ ${url}</div>
+                        <div>Error: ${error.message}</div>
+                    `;
+                }
+
+                results.appendChild(div);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+/**
+ * SKIN ANALYSIS - OPTIMIZACIÓN RESPONSIVE PARA PANTALLAS VERTICALES 19" Y LAPTOPS
+ *
+ * Prioridad: Minimizar scroll vertical en 1280x1024 (pantalla vertical 19")
+ * Estrategia: Layout horizontal multi-columna + componentes compactos
+ *
+ * BREAKPOINTS:
+ * - 1280x1024: Pantalla vertical 19" (CRÍTICO - mínimo scroll)
+ * - 1366x768: Laptops pequeñas
+ * - 1440x900: Laptops medianas
+ * - 1536x864: Laptops modernas
+ * - 1920x1080: Laptops grandes / desktops
+ */
+
+/* ============================================
+   RESET GLOBAL - ESPACIADO ULTRA COMPACTO
+   ============================================ */
+@media (min-width: 1200px) {
+
+  /* Contenedor principal - padding mínimo */
+  .skin-analysis-page {
+    padding: 0 !important;
+  }
+
+  .skin-analysis-page>.MuiBox-root {
+    padding: 4px 8px !important;
+  }
+
+  /* FIX: Asegurar que los contenedores NO corten el contenido */
+  .skin-analysis-page .MuiPaper-root,
+  .skin-analysis-page .MuiBox-root,
+  .skin-analysis-page [role="tabpanel"] {
+    overflow: visible !important;
+  }
+
+  /* Permitir que el contenido de productos tenga scroll interno */
+  .skin-analysis-page .skin-analysis-products {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  /* HEADER - Ultra compacto (reducir de ~48px a ~32px) */
+  .skin-analysis-page .MuiPaper-root:first-of-type {
+    padding: 4px 12px !important;
+    margin-bottom: 4px !important;
+    min-height: 32px !important;
+  }
+
+  .skin-analysis-page .MuiButton-root[aria-label="back"],
+  .skin-analysis-page .MuiButton-root:has(.MuiSvgIcon-root[data-testid="ArrowBackIcon"]) {
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    min-height: 28px !important;
+  }
+
+  /* TABS PRINCIPALES - Compactos (reducir de ~48px a ~36px) */
+  .skin-analysis-page .MuiTabs-root {
+    min-height: 36px !important;
+    margin: 0 !important;
+  }
+
+  .skin-analysis-page .MuiTab-root {
+    padding: 6px 12px !important;
+    min-height: 36px !important;
+    font-size: 13px !important;
+  }
+
+  .skin-analysis-page .MuiTab-root .MuiSvgIcon-root {
+    font-size: 18px !important;
+    margin-right: 4px !important;
+  }
+
+  /* TabPanel - padding mínimo */
+  .skin-analysis-page [role="tabpanel"] {
+    padding: 8px 0 !important;
+  }
+
+  .skin-analysis-page [role="tabpanel"]>.MuiBox-root {
+    padding: 8px 12px !important;
+  }
+
+  /* Papers y Cards - padding reducido */
+  .skin-analysis-page .MuiPaper-root {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .skin-analysis-page .MuiCard-root {
+    padding: 8px !important;
+  }
+
+  .skin-analysis-page .MuiCardContent-root {
+    padding: 8px !important;
+  }
+
+  .skin-analysis-page .MuiCardContent-root:last-child {
+    padding-bottom: 8px !important;
+  }
+
+  /* Dividers - margin reducido */
+  .skin-analysis-page .MuiDivider-root {
+    margin: 8px 0 !important;
+  }
+
+  /* Typography - spacing reducido */
+  .skin-analysis-page .MuiTypography-h4 {
+    font-size: 1.5rem !important;
+    margin-bottom: 8px !important;
+  }
+
+  .skin-analysis-page .MuiTypography-h5 {
+    font-size: 1.25rem !important;
+    margin-bottom: 6px !important;
+  }
+
+  .skin-analysis-page .MuiTypography-h6 {
+    font-size: 1.1rem !important;
+    margin-bottom: 6px !important;
+  }
+}
+
+/* ============================================
+   PANTALLA VERTICAL 19" (1280x1024) - CRÍTICO
+   Layout horizontal multi-columna para minimizar scroll
+   ============================================ */
+@media (min-width: 1200px) and (max-width: 1366px) and (min-height: 900px) {
+
+  /* TAB 1: VISUALIZACIÓN DE IMAGEN */
+  /* Imagen + Fotos analizadas lado a lado (60% / 40%) */
+  .skin-analysis-page [role="tabpanel"]:first-of-type .MuiPaper-root:first-child {
+    display: grid !important;
+    grid-template-columns: 60% 40% !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+
+  /* Imagen principal - más compacta */
+  .skin-analysis-page [role="tabpanel"]:first-of-type .MuiBox-root:has(> img) {
+    max-width: 100% !important;
+  }
+
+  .skin-analysis-page [role="tabpanel"]:first-of-type img[alt*="Luz"] {
+    max-height: 400px !important;
+    width: auto !important;
+    margin: 0 auto !important;
+  }
+
+  /* Grid de fotos analizadas - 2 columnas compactas */
+  .skin-analysis-page .MuiGrid-container {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .skin-analysis-page .MuiGrid-container .MuiCard-root img {
+    height: 80px !important;
+  }
+
+  /* TAB 2: ANÁLISIS DE LA PIEL */
+  /* Layout: Imagen (35%) | Gauge + Botones (30%) | Productos (35%) */
+  .skin-analysis-page .skin-analysis-content {
+    display: grid !important;
+    grid-template-columns: 35% 30% 35% !important;
+    grid-template-rows: auto !important;
+    gap: 12px !important;
+    padding: 8px !important;
+  }
+
+  /* Columna 1: Imagen */
+  .skin-analysis-page .skin-analysis-image-column {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 320px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image {
+    max-height: 380px !important;
+  }
+
+  /* Columna 2: Gauge + Botones métricas */
+  .skin-analysis-page .skin-analysis-gauge-column {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Gauge compacto */
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 180px !important;
+    height: 180px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle .MuiTypography-h1 {
+    font-size: 2.5rem !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle .MuiTypography-h4 {
+    font-size: 1.5rem !important;
+  }
+
+  /* Botones de métricas - grid compacto 2 columnas */
+  .skin-analysis-page .skin-analysis-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+    margin: 0 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root,
+  .skin-analysis-page .skin-analysis-metrics .MuiChip-root {
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+    height: 32px !important;
+    width: 100% !important;
+  }
+
+  /* Columna 3: Productos recomendados */
+  .skin-analysis-page .skin-analysis-products {
+    grid-column: 3 / 4 !important;
+    grid-row: 1 / 2 !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+  }
+
+  /* PRODUCTOS - Layout horizontal ultra compacto */
+  .skin-analysis-page .skin-analysis-products-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card,
+  .skin-analysis-page .skin-analysis-products .MuiCard-root {
+    display: grid !important;
+    grid-template-columns: 60px 1fr !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    max-height: 90px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiCardMedia-root,
+  .skin-analysis-page .skin-analysis-products img {
+    width: 60px !important;
+    height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    object-fit: cover !important;
+    border-radius: 6px !important;
+    grid-column: 1 / 2 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiCardContent-root {
+    padding: 0 !important;
+    grid-column: 2 / 3 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-h6,
+  .skin-analysis-page .skin-analysis-products .MuiTypography-subtitle1 {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 2px !important;
+    font-weight: 600 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2,
+  .skin-analysis-page .skin-analysis-products .MuiTypography-caption {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    margin-bottom: 2px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiRating-root {
+    font-size: 12px !important;
+    margin: 2px 0 !important;
+  }
+
+  /* Título de sección de productos - compacto */
+  .skin-analysis-page .skin-analysis-products .MuiTypography-h5 {
+    font-size: 14px !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+  }
+
+  /* ButtonGroup (Superficie/Profundas) - horizontal compacto */
+  .skin-analysis-page .MuiButtonGroup-root {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    margin: 8px 0 !important;
+  }
+
+  .skin-analysis-page .MuiButtonGroup-root .MuiButton-root {
+    flex: 1 !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    height: 36px !important;
+  }
+
+  /* Tabs Superficie/Profundas - horizontal */
+  .skin-analysis-page .MuiStack-root:has(.MuiButtonGroup-root) {
+    flex-direction: row !important;
+    gap: 8px !important;
+  }
+
+  /* TAB 3: TIPO DE PIEL */
+  /* Grid de opciones - 4 columnas */
+  .skin-analysis-page .skin-type-options-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .skin-analysis-page .skin-type-option-card {
+    min-height: 100px !important;
+    padding: 8px !important;
+  }
+
+  /* TAB 4: INFORME INTEGRADO */
+  /* Layout 2 columnas para cards */
+  .skin-analysis-page [role="tabpanel"]:nth-of-type(4) .MuiStack-root {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .skin-analysis-page [role="tabpanel"]:nth-of-type(4) .MuiCard-root {
+    margin: 0 !important;
+  }
+
+  /* Lists más compactas */
+  .skin-analysis-page .MuiList-root {
+    padding: 4px !important;
+  }
+
+  .skin-analysis-page .MuiListItem-root {
+    padding: 4px 8px !important;
+    margin: 0 !important;
+    min-height: 32px !important;
+  }
+
+  .skin-analysis-page .MuiListItemIcon-root {
+    min-width: 32px !important;
+  }
+
+  .skin-analysis-page .MuiListItemText-root {
+    margin: 0 !important;
+  }
+}
+
+/* ============================================
+   LAPTOPS PEQUEÑAS (1366x768)
+   Layout adaptado para aprovechar ancho disponible
+   ============================================ */
+@media (min-width: 1366px) and (max-width: 1440px) {
+
+  /* Layout 3 columnas más balanceado */
+  .skin-analysis-page .skin-analysis-content {
+    display: grid !important;
+    grid-template-columns: 35% 32% 33% !important;
+    gap: 16px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 360px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 200px !important;
+    height: 200px !important;
+  }
+
+  /* Productos - columna con scroll */
+  .skin-analysis-page .skin-analysis-products {
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding: 0 8px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card {
+    display: grid !important;
+    grid-template-columns: 70px 1fr !important;
+    max-height: 100px !important;
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 70px !important;
+    height: 70px !important;
+  }
+
+  /* Botones métricas - 3 columnas */
+  .skin-analysis-page .skin-analysis-metrics {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root {
+    font-size: 12px !important;
+    height: 36px !important;
+  }
+}
+
+/* ============================================
+   LAPTOPS MEDIANAS (1440x900)
+   Layout optimizado con más espacio vertical
+   ============================================ */
+@media (min-width: 1440px) and (max-width: 1536px) {
+
+  /* Layout 3 columnas más espaciado */
+  .skin-analysis-page .skin-analysis-content {
+    display: grid !important;
+    grid-template-columns: 38% 30% 32% !important;
+    gap: 20px !important;
+    padding: 12px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 400px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 220px !important;
+    height: 220px !important;
+  }
+
+  /* Productos - columna con scroll */
+  .skin-analysis-page .skin-analysis-products {
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding: 0 8px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Productos - layout horizontal mejorado */
+  .skin-analysis-page .skin-analysis-product-card {
+    display: grid !important;
+    grid-template-columns: 80px 1fr !important;
+    max-height: 110px !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 10px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 80px !important;
+    height: 80px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-h6 {
+    font-size: 13px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2 {
+    font-size: 11px !important;
+  }
+
+  /* Métricas - 3 columnas con mejor spacing */
+  .skin-analysis-page .skin-analysis-metrics {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root {
+    font-size: 13px !important;
+    height: 38px !important;
+  }
+}
+
+/* ============================================
+   LAPTOPS MODERNAS (1536x864)
+   Similar a 1440 pero optimizado para 16:9
+   ============================================ */
+@media (min-width: 1536px) and (max-width: 1920px) {
+
+  /* Layout 3 columnas optimizado */
+  .skin-analysis-page .skin-analysis-content {
+    display: grid !important;
+    grid-template-columns: 40% 28% 32% !important;
+    gap: 24px !important;
+    padding: 16px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 450px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 220px !important;
+    height: 220px !important;
+  }
+
+  /* Productos - columna con scroll */
+  .skin-analysis-page .skin-analysis-products {
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding: 0 8px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card {
+    display: grid !important;
+    grid-template-columns: 90px 1fr !important;
+    max-height: 120px !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 12px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 90px !important;
+    height: 90px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-h6 {
+    font-size: 14px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2 {
+    font-size: 12px !important;
+  }
+
+  /* Métricas - 4 columnas */
+  .skin-analysis-page .skin-analysis-metrics {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root {
+    font-size: 13px !important;
+    height: 40px !important;
+  }
+}
+
+/* ============================================
+   LAPTOPS GRANDES / DESKTOPS (1920x1080+)
+   Máximo aprovechamiento del espacio
+   ============================================ */
+@media (min-width: 1920px) {
+
+  /* Layout 3 columnas con máximo espacio */
+  .skin-analysis-page .skin-analysis-content {
+    display: grid !important;
+    grid-template-columns: 42% 26% 32% !important;
+    gap: 32px !important;
+    padding: 20px !important;
+    max-width: 1800px !important;
+    margin: 0 auto !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 500px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 240px !important;
+    height: 240px !important;
+  }
+
+  /* Productos - columna con scroll */
+  .skin-analysis-page .skin-analysis-products {
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding: 0 12px !important;
+  }
+
+  /* Productos - 2 columnas en pantallas grandes */
+  .skin-analysis-page .skin-analysis-products-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: none !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 16px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiCard-root {
+    height: 100% !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 100% !important;
+    height: 140px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiCardContent-root {
+    flex-grow: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-h6 {
+    font-size: 15px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2 {
+    font-size: 13px !important;
+    -webkit-line-clamp: 3 !important;
+    line-clamp: 3 !important;
+  }
+
+  /* Métricas - 5 columnas */
+  .skin-analysis-page .skin-analysis-metrics {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root {
+    font-size: 14px !important;
+    height: 42px !important;
+  }
+
+  /* Tabs principales - más grandes */
+  .skin-analysis-page .MuiTab-root {
+    padding: 10px 16px !important;
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+
+  /* Papers con padding normal */
+  .skin-analysis-page .MuiPaper-root {
+    padding: 20px !important;
+    margin-bottom: 20px !important;
+  }
+}
+
+/* ============================================
+   AJUSTES ESPECÍFICOS PARA ALTURA LIMITADA
+   Para pantallas con menos de 800px de altura
+   ============================================ */
+@media (min-width: 1200px) and (max-height: 800px) {
+
+  /* Reducir aún más los espacios verticales */
+  .skin-analysis-page .MuiPaper-root {
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .skin-analysis-page .MuiTab-root {
+    padding: 4px 10px !important;
+    min-height: 32px !important;
+  }
+
+  .skin-analysis-page [role="tabpanel"] {
+    padding: 4px 0 !important;
+  }
+
+  .skin-analysis-page .skin-analysis-gauge-circle {
+    width: 160px !important;
+    height: 160px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image-container {
+    max-width: 300px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image {
+    max-height: 320px !important;
+  }
+
+  .skin-analysis-page .MuiTypography-h6 {
+    font-size: 1rem !important;
+    margin-bottom: 4px !important;
+  }
+
+  .skin-analysis-page .MuiListItem-root {
+    padding: 2px 6px !important;
+    min-height: 28px !important;
+  }
+
+  /* Productos aún más compactos */
+  .skin-analysis-page .skin-analysis-product-card {
+    max-height: 70px !important;
+    padding: 6px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
+
+/* ============================================
+   SCROLLBAR PERSONALIZADA
+   Para la columna de productos
+   ============================================ */
+@media (min-width: 1200px) {
+  .skin-analysis-page .skin-analysis-products::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .skin-analysis-page .skin-analysis-products::-webkit-scrollbar-track {
+    background: #0f1419;
+    border-radius: 3px;
+  }
+
+  .skin-analysis-page .skin-analysis-products::-webkit-scrollbar-thumb {
+    background: #2a3f5f;
+    border-radius: 3px;
+  }
+
+  .skin-analysis-page .skin-analysis-products::-webkit-scrollbar-thumb:hover {
+    background: #A0227D;
+  }
+
+  /* FIX: Asegurar que los contenedores NO corten el contenido */
+  .skin-analysis-page .skin-analysis-products-grid {
+    min-height: auto !important;
+    height: auto !important;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card {
+    height: 100% !important;
+  }
+}
+
+/* ============================================
+   TRANSICIONES SUAVES
+   ============================================ */
+@media (min-width: 1200px) {
+
+  .skin-analysis-page .skin-analysis-content,
+  .skin-analysis-page .skin-analysis-products-grid,
+  .skin-analysis-page .skin-analysis-metrics {
+    transition: all 0.3s ease;
+  }
+
+  .skin-analysis-page .skin-analysis-product-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(160, 34, 125, 0.3);
+  }
+
+  .skin-analysis-page .skin-analysis-metrics .MuiButton-root:hover {
+    transform: scale(1.02);
+  }
+}
+
+/* ============================================
+   FIX GLOBAL: PRODUCTOS RECOMENDADOS
+   Aplicar a TODAS las resoluciones
+   ============================================ */
+
+/* Asegurar que los productos siempre puedan expandirse verticalmente */
+.skin-analysis-page .skin-analysis-products {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.skin-analysis-page .skin-analysis-products-grid {
+  min-height: auto !important;
+  height: auto !important;
+}
+
+/* Las tarjetas de productos deben tener altura flexible */
+.skin-analysis-page .skin-analysis-product-card {
+  height: auto !important;
+  min-height: auto !important;
+}
+
+.skin-analysis-page .skin-analysis-products .MuiCard-root {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* ============================================
+   FIX DESKTOP: TAB "TIPO DE PIEL"
+   Las reglas genéricas de .MuiGrid-container interfieren
+   con la sección de tipo de piel. Aquí las neutralizamos
+   y forzamos el layout correcto para desktop.
+   ============================================ */
+
+/* --- Grilla de los 8 botones de tipo: siempre 4 columnas en desktop --- */
+@media (min-width: 1200px) {
+  .skin-analysis-page .skin-type-section {
+    /* Asegurar que el Paper no aplique padding extra reducido */
+    padding: 24px !important;
+  }
+
+  /* Contenedor principal del paper: NO usar grid de 2 columnas aquí */
+  .skin-analysis-page .skin-type-section>.MuiBox-root,
+  .skin-analysis-page .skin-type-section>div {
+    display: block !important;
+  }
+
+  /* Grid de opciones de tipo de piel: 4 columnas en desktop */
+  .skin-analysis-page .skin-type-section .skin-type-options-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+    width: 100% !important;
+  }
+
+  /* Cada item del grid ocupa 1 columna */
+  .skin-analysis-page .skin-type-section .skin-type-option-item,
+  .skin-analysis-page .skin-type-section .skin-type-options-grid>* {
+    width: auto !important;
+    max-width: none !important;
+    flex-basis: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Cards de tipo: altura consistente con texto visible */
+  .skin-analysis-page .skin-type-section .skin-type-option-card {
+    min-height: 110px !important;
+    width: 100% !important;
+    padding: 12px 8px !important;
+    margin: 0 !important;
+  }
+
+  /* --- Sección de detalles del tipo seleccionado --- */
+
+  /* Detail card: restaurar padding cómodo */
+  .skin-analysis-page .skin-type-section .skin-type-detail-card {
+    padding: 24px !important;
+  }
+
+  /* Header del detalle: centrado */
+  .skin-analysis-page .skin-type-section .skin-type-detail-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* Descripción del tipo: centrada */
+  .skin-analysis-page .skin-type-section .skin-type-detail-card>.MuiTypography-caption {
+    text-align: center !important;
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* Grid de características + puntos de cuidado: 2 columnas lado a lado */
+  .skin-analysis-page .skin-type-section .skin-type-detail-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 24px !important;
+    width: 100% !important;
+    justify-items: stretch !important;
+    align-items: stretch !important;
+  }
+
+  /* Columnas de detalle: ancho completo */
+  .skin-analysis-page .skin-type-section .skin-type-detail-column,
+  .skin-analysis-page .skin-type-section .skin-type-detail-column .MuiPaper-root {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 !important;
+  }
+
+  /* Rutina recomendada: siempre span total */
+  .skin-analysis-page .skin-type-section .skin-type-routine-column {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  /* Grid de rutina (Mañana / Noche): 2 columnas */
+  .skin-analysis-page .skin-type-section .skin-type-routine-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 24px !important;
+    width: 100% !important;
+  }
+
+  .skin-analysis-page .skin-type-section .skin-type-routine-grid>*,
+  .skin-analysis-page .skin-type-section .skin-type-routine-grid .MuiPaper-root {
+    width: 100% !important;
+  }
+
+  /* Pasos de la rutina: fila horizontal con chip + texto */
+  .skin-analysis-page .skin-type-section .skin-type-routine-step {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+  }
+
+  /* Listas dentro del detalle: layout normal */
+  .skin-analysis-page .skin-type-section .MuiListItem-root {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding: 6px 0 !important;
+    margin: 0 !important;
+    min-height: auto !important;
+  }
+
+  .skin-analysis-page .skin-type-section .MuiListItemIcon-root {
+    min-width: 36px !important;
+  }
+}
+
+/* --- Ajuste para pantallas medianas (1200-1440px) donde hay menos espacio --- */
+@media (min-width: 1200px) and (max-width: 1440px) {
+  .skin-analysis-page .skin-type-section {
+    padding: 16px !important;
+  }
+
+  .skin-analysis-page .skin-type-section .skin-type-option-card {
+    min-height: 100px !important;
+    padding: 10px 6px !important;
+  }
+
+  .skin-analysis-page .skin-type-section .skin-type-detail-grid {
+    gap: 14px !important;
+  }
+
+  .skin-analysis-page .skin-type-section .skin-type-routine-grid {
+    gap: 14px !important;
+  }
+
+  .skin-analysis-page .skin-type-section .skin-type-detail-card {
+    padding: 16px !important;
+  }
+}
+
+/* ============================================
+   OCULTAR ELEMENTOS INNECESARIOS EN COMPACT MODE
+   ============================================ */
+@media (min-width: 1200px) and (max-width: 1366px) {
+
+  /* Ocultar descripciones largas en productos */
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2 {
+    -webkit-line-clamp: 1 !important;
+    line-clamp: 1 !important;
+  }
+
+  /* Ocultar rating si no hay espacio */
+  .skin-analysis-page .skin-analysis-products .MuiRating-root {
+    display: none !important;
+  }
+
+  /* Simplificar chips y tags */
+  .skin-analysis-page .MuiChip-root {
+    font-size: 10px !important;
+    height: 20px !important;
+    padding: 2px 6px !important;
+  }
+
+  /* Ocultar avatar de cliente en header si existe */
+  .skin-analysis-page .skin-analysis-header {
+    display: none !important;
+  }
+}
+
+/* ============================================
+   MODO ULTRA COMPACTO PARA 1280x1024
+   Optimización extrema para minimizar scroll
+   ============================================ */
+@media (min-width: 1280px) and (max-width: 1366px) and (min-height: 1000px) {
+
+  /* Ajustar para altura mayor (1024px) */
+  .skin-analysis-page .skin-analysis-content {
+    grid-template-columns: 40% 28% 32% !important;
+    max-height: 90vh !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products {
+    max-height: 88vh !important;
+  }
+
+  .skin-analysis-page .skin-analysis-image {
+    max-height: 450px !important;
+  }
+
+  /* Aprovechar altura adicional en productos */
+  .skin-analysis-page .skin-analysis-product-card {
+    max-height: 95px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products img {
+    width: 65px !important;
+    height: 65px !important;
+  }
+
+  .skin-analysis-page .skin-analysis-products .MuiTypography-body2 {
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+  }
+}

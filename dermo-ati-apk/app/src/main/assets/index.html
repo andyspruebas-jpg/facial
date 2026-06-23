@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dermo ATI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --accent: #E879F9;
+      --accent2: #FBBF24;
+      --accent-bg: rgba(232, 121, 249, 0.15);
+      --accent-border: rgba(232, 121, 249, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body,
+    #root {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #0F0B1E;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      color: #fff;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    input:focus {
+      border-color: var(--accent) !important;
+      outline: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button {
+      transition: all 0.2s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .anim-fade-up {
+      animation: fadeInUp 0.4s ease both;
+    }
+
+    .anim-fade {
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .anim-scale {
+      animation: scaleIn 0.35s ease both;
+    }
+
+    .anim-slide {
+      animation: slideInRight 0.35s ease both;
+    }
+  </style>
+  <script src="vendor/react.min.js"></script>
+  <script src="vendor/react-dom.min.js"></script>
+  <script src="vendor/babel.min.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="vendor/face-api.min.js"></script>
+  <script src="data/products.js?v=36"></script>
+  <script src="data/ml-data.js?v=36"></script>
+  <script src="data/constants.js?v=36"></script>
+  <script src="data/image-cache.js?v=36"></script>
+</head>
+
+<body>
+  <script>
+    (function () {
+      var V = "36";
+      if (localStorage.getItem("_appv") !== V) {
+        localStorage.setItem("_appv", V);
+        var base = location.pathname;
+        location.replace(base + "?v=" + V + "&t=" + Date.now());
+      }
+    })();
+  </script>
+  <div id="root"></div>
+
+  <script type="text/babel" src="components/cached-image.jsx?v=36"></script>
+  <script type="text/babel" src="components/login.jsx?v=36"></script>
+  <script type="text/babel" src="components/home.jsx?v=36"></script>
+  <script type="text/babel" src="components/analysis-flow.jsx?v=36"></script>
+  <script type="text/babel" src="components/results.jsx?v=36"></script>
+  <script type="text/babel" src="components/report.jsx?v=36"></script>
+  <script type="text/babel" src="components/routine.jsx?v=36"></script>
+
+  <script type="text/babel">
+    const App = () => {
+      const savedUser = React.useMemo(() => {
+        try { return JSON.parse(localStorage.getItem("dermo_ati_session")); } catch { return null; }
+      }, []);
+      const [screen, setScreen] = React.useState(savedUser ? "home" : "login");
+      const [user, setUser] = React.useState(savedUser);
+      const [transition, setTransition] = React.useState(false);
+
+      const [patientData, setPatientData] = React.useState(null);
+      const [photo, setPhoto] = React.useState(null);
+      const [answers, setAnswers] = React.useState(null);
+      const [analysis, setAnalysis] = React.useState(null);
+      const [recordsToday, setRecordsToday] = React.useState(false);
+
+      // Real dermo API data fetched in background during questions
+      const dermoPromiseRef = React.useRef(null);
+      const dermoResultRef = React.useRef(null);
+
+      const getTheme = () => {
+        if (!user) return {};
+        if (user.sala === "chavez" || user.role === "chavez")
+          return { accent: "#60A5FA", accent2: "#38BDF8", accentBg: "rgba(96,165,250,0.15)", accentBorder: "rgba(96,165,250,0.2)" };
+        return { accent: "#E879F9", accent2: "#FBBF24", accentBg: "rgba(232,121,249,0.15)", accentBorder: "rgba(232,121,249,0.2)" };
+      };
+      const theme = getTheme();
+
+      React.useEffect(() => {
+        if (theme.accent) {
+          const r = document.documentElement.style;
+          r.setProperty('--accent', theme.accent);
+          r.setProperty('--accent2', theme.accent2);
+          const isBlue = theme.accent === '#60A5FA';
+          r.setProperty('--accent-bg', isBlue ? 'rgba(96,165,250,0.15)' : 'rgba(232,121,249,0.15)');
+          r.setProperty('--accent-border', isBlue ? 'rgba(96,165,250,0.3)' : 'rgba(232,121,249,0.3)');
+        }
+      }, [theme.accent]);
+
+      const [patients, setPatients] = React.useState([]);
+      const [patientsLoading, setPatientsLoading] = React.useState(false);
+
+      const loadPatients = React.useCallback((u) => {
+        if (!u) return;
+        setPatientsLoading(true);
+        const sala = u.role === "admin" ? "all" : u.sala;
+        window.loadDermoPatients(sala).then(list => {
+          setPatients(list || []);
+          setPatientsLoading(false);
+        });
+      }, []);
+
+      React.useEffect(() => {
+        if (user) loadPatients(user);
+      }, [user]);
+
+      const getVisiblePatients = () => patients;
+
+      const screenRef = React.useRef(screen);
+      const userRef = React.useRef(user);
+      React.useEffect(() => { screenRef.current = screen; }, [screen]);
+      React.useEffect(() => { userRef.current = user; }, [user]);
+
+      const navigate = (to, data) => {
+        setTransition(true);
+        setTimeout(() => {
+          if (to === "logout") {
+            localStorage.removeItem("dermo_ati_session");
+            setUser(null);
+            setScreen("login");
+            window.history.replaceState({ screen: "login" }, "", "");
+          } else if (to === "viewPatient") {
+            let a;
+            if (data.analysisSnapshot?.surface && data.analysisSnapshot?.deep) {
+              a = {
+                type: data.analysisSnapshot.type || data.type,
+                surface: data.analysisSnapshot.surface,
+                deep: data.analysisSnapshot.deep,
+                skinAge: data.analysisSnapshot.skinAge,
+                detectedAge: data.analysisSnapshot.detectedAge,
+                faceBox: data.analysisSnapshot.faceBox || null,
+                landmarkZones: data.analysisSnapshot.landmarkZones || null,
+                problems: data.analysisSnapshot.problems || [],
+                overallRating: data.rating || "Moderado",
+                fromDermo: data.fromDermo || false,
+                fromML: true,
+                avgScore: 0,
+              };
+            } else {
+              const fakeAnswers = { q1: false, q2: data.type?.includes("O"), q3: true, q4: data.type?.includes("S"), q5: data.type?.includes("P"), q6: true, q7: "Se broncea gradualmente", q8: data.type?.includes("O") ? "Grasa/Brillante" : "Seca/Tirante", q9: true, q10: data.type?.includes("W"), q11: false, q12: false };
+              a = window.generateAnalysis(fakeAnswers, data.skinColor || "Media", data.age);
+              a.type = data.type;
+              if (data.analysisSnapshot?.skinAge != null) a.skinAge = data.analysisSnapshot.skinAge;
+            }
+            setAnalysis(a);
+            setPatientData(data);
+            setPhoto(data.photo);
+            setScreen("report");
+            window.history.pushState({ screen: "report" }, "", "");
+          } else {
+            setScreen(to);
+            if (to === "home") {
+              window.history.replaceState({ screen: "home" }, "", "");
+            } else {
+              window.history.pushState({ screen: to }, "", "");
+            }
+          }
+          setTransition(false);
+        }, 150);
+      };
+
+      // Android back button support via popstate
+      React.useEffect(() => {
+        window.history.replaceState({ screen: screenRef.current }, "", "");
+        const handlePop = (e) => {
+          const prev = e.state?.screen;
+          const cur = screenRef.current;
+          const loggedIn = !!userRef.current;
+          if (!prev || prev === "login" || prev === "home") {
+            if (cur !== "login" && cur !== "home") {
+              setScreen(loggedIn ? "home" : "login");
+              if (loggedIn) window.history.replaceState({ screen: "home" }, "", "");
+            }
+          } else {
+            setScreen(prev);
+          }
+        };
+        window.addEventListener("popstate", handlePop);
+        return () => window.removeEventListener("popstate", handlePop);
+      }, []);
+
+      const handleLogin = (u) => {
+        localStorage.setItem("dermo_ati_session", JSON.stringify(u));
+        setUser(u);
+        setScreen("home");
+        // Preload product images into IndexedDB in background
+        setTimeout(() => {
+          const urls = (window.PRODUCTS_DB || []).map(p => p.image).filter(Boolean);
+          if (window.imageCache) window.imageCache.preload(urls);
+        }, 2000);
+      };
+
+      const startNewAnalysis = () => {
+        setPatientData(null); setPhoto(null); setAnswers(null); setAnalysis(null);
+        dermoPromiseRef.current = null; dermoResultRef.current = null;
+        navigate("patientForm");
+      };
+
+      const handlePatientForm = (data) => {
+        setPatientData(data);
+        // Start dermo API fetch in background immediately
+        dermoResultRef.current = null;
+        dermoPromiseRef.current = window.fetchDermoPatient(data.phone, data.name).then(async (record) => {
+          if (record?.cfxh) {
+            const report = await window.fetchDermoReport(record.cfxh);
+            dermoResultRef.current = { record, report };
+            return { record, report };
+          }
+          return null;
+        }).catch(() => null);
+        navigate("camera");
+      };
+
+      const photoFeaturesRef = React.useRef(null);
+      const photosRef = React.useRef(null);
+      const handlePhoto = (photos, features) => {
+        // photos is now an array [front, left, right]
+        const photosArr = Array.isArray(photos) ? photos : [photos];
+        setPhoto(photosArr[0]); // front photo for display in report/PDF
+        photosRef.current = photosArr;
+        photoFeaturesRef.current = Array.isArray(features) ? features : (features ? [features] : null);
+        navigate("questions");
+      };
+      const handleQuestions = (a) => { setAnswers(a); navigate("analyzing"); };
+
+      const handleAnalysisComplete = (result) => {
+        setAnalysis(result);
+        const age = parseInt(patientData.age);
+        const newPatient = {
+          name: patientData.name,
+          age: age,
+          phone: patientData.phone,
+          skinColor: patientData.skinColor,
+          date: new Date().toISOString().split("T")[0],
+          type: result.type,
+          rating: result.overallRating,
+          sucursal: patientData.sucursal || "",
+          sala: user.sala === "all" ? "nuba" : user.sala,
+          photo: photo,
+          fromDermo: result.fromDermo,
+          analysisSnapshot: {
+            skinAge: result.skinAge,
+            detectedAge: result.detectedAge,
+            type: result.type,
+            surface: result.surface,
+            deep: result.deep,
+            faceBox: result.faceBox,
+            landmarkZones: result.landmarkZones || null,
+            problems: result.problems,
+            capturedAt: new Date().toISOString()
+          }
+        };
+        window.saveDermoPatient(newPatient).then(saved => {
+          if (saved) setPatients(prev => [saved, ...prev]);
+        });
+        navigate("skinType");
+      };
+
+      const screenStyle = {
+        width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden",
+        opacity: transition ? 0 : 1, transition: "opacity 0.15s ease",
+        WebkitOverflowScrolling: "touch"
+      };
+
+      return (
+        <div style={{ width: "100%", height: "100%", overflow: "hidden", position: "relative" }}>
+          <div style={screenStyle}>
+            {screen === "login" && <LoginScreen onLogin={handleLogin} />}
+            {screen === "home" && user && <HomeScreen user={user} patients={getVisiblePatients()} theme={theme} onNavigate={(to, data) => {
+              if (to === "newAnalysis") startNewAnalysis();
+              else if (to === "records") { setRecordsToday(false); navigate("records"); }
+              else if (to === "recordsToday") { setRecordsToday(true); navigate("records"); }
+              else navigate(to, data);
+            }} />}
+            {screen === "products" && <ProductsScreen onBack={() => navigate("home")} theme={theme} />}
+            {screen === "records" && user && <RecordsScreen
+              patients={getVisiblePatients()}
+              user={user}
+              onBack={() => navigate("home")}
+              onSelect={(p) => navigate("viewPatient", p)}
+              initialDateFilter={recordsToday}
+              realPatientIds={new Set(patients.map(p => p.id))}
+              onDelete={(id) => {
+                window.deleteDermoPatient(id);
+                setPatients(prev => prev.filter(p => p.id !== id));
+              }}
+              onEdit={(updated) => {
+                window.editDermoPatient(updated.id, { name: updated.name, age: updated.age, phone: updated.phone, sucursal: updated.sucursal, rating: updated.rating });
+                setPatients(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated, analysisSnapshot: p.analysisSnapshot } : p));
+              }}
+            />}
+            {screen === "patientForm" && <PatientForm onNext={handlePatientForm} onBack={() => navigate("home")} userSala={user?.sala} theme={theme} />}
+            {screen === "camera" && <CameraScreen onCapture={handlePhoto} onBack={() => navigate("patientForm")} />}
+            {screen === "questions" && <QuestionsScreen onComplete={handleQuestions} onBack={() => navigate("camera")} />}
+            {screen === "analyzing" && <AnalyzingScreen
+              photos={photosRef.current}
+              photo={photo}
+              answers={answers}
+              age={parseInt(patientData?.age)}
+              skinColor={patientData?.skinColor}
+              photoFeatures={photoFeaturesRef.current}
+              onComplete={handleAnalysisComplete}
+              onBack={() => navigate("camera")}
+            />}
+            {screen === "skinType" && analysis && <SkinTypeScreen analysis={analysis} onContinue={() => navigate("report")} theme={theme} />}
+            {screen === "report" && analysis && patientData && <AnalysisReport patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate("home")} onRoutine={() => navigate("routine")} theme={theme} />}
+            {screen === "routine" && analysis && patientData && <RoutineCreator patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate("report")} theme={theme} userSala={user?.sala === "all" ? "nuba" : user?.sala} />}
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+
+</html>

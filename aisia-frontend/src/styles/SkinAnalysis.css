@@ -1,0 +1,378 @@
+/**
+ * SKIN ANALYSIS PAGE - ESTILOS CENTRALIZADOS
+ *
+ * Este archivo contiene todos los estilos para el componente de análisis de piel.
+ * Enfoque: Flexbox + CSS Grid para centrado perfecto y responsividad.
+ */
+
+/* ============================================
+   CONTENEDOR PRINCIPAL
+   ============================================ */
+.skin-analysis-page {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ============================================
+   HEADER - INFORMACIÓN DEL CLIENTE
+   ============================================ */
+.skin-analysis-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1.5rem;
+}
+
+.skin-analysis-header__avatar-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.skin-analysis-header__avatar {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+}
+
+.skin-analysis-header__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+/* ============================================
+   TABS - NAVEGACIÓN
+   ============================================ */
+.skin-analysis-tabs {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+.skin-analysis-tabs .MuiTabs-root {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.skin-analysis-tabs .MuiTabs-flexContainer {
+  justify-content: center;
+}
+
+/* ============================================
+   GRID PRINCIPAL - IMAGEN + GAUGE
+   ============================================ */
+.skin-analysis-content {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .skin-analysis-content {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ============================================
+   COLUMNA DE IMAGEN
+   ============================================ */
+.skin-analysis-image-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.skin-analysis-image-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.skin-analysis-image-container {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  cursor: zoom-in;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.skin-analysis-image-container:hover {
+  transform: scale(1.02);
+}
+
+.skin-analysis-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Tags */
+.skin-analysis-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Descripción */
+.skin-analysis-description {
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.skin-analysis-hint {
+  text-align: center;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+/* ============================================
+   COLUMNA DE GAUGE
+   ============================================ */
+.skin-analysis-gauge-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+.skin-analysis-gauge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.skin-analysis-gauge-circle {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.skin-analysis-status {
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.skin-analysis-gauge-description {
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ============================================
+   SECCIÓN DE FOTOS
+   ============================================ */
+.skin-analysis-photos {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.skin-analysis-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.skin-analysis-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.skin-analysis-photo-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ============================================
+   BOTONES DE TIPO DE FOTO
+   ============================================ */
+.skin-analysis-photo-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+/* ============================================
+   MÉTRICAS
+   ============================================ */
+.skin-analysis-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.skin-analysis-metric-button {
+  transition: all 0.2s ease;
+}
+
+/* ============================================
+   PRODUCTOS RECOMENDADOS
+   ============================================ */
+.skin-analysis-products {
+  margin-top: 3rem;
+}
+
+.skin-analysis-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.skin-analysis-product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.skin-analysis-product-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ============================================
+   MODAL DE ZOOM
+   ============================================ */
+.skin-analysis-zoom-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
+/* ============================================
+   CENTRADO DE GRID ITEMS CON AVATAR
+   ============================================ */
+.skin-analysis-page .MuiGrid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Específico para Grid items que contienen Avatar */
+.skin-analysis-page .MuiGrid-item:has(.MuiAvatar-root) {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* ============================================
+   RESPONSIVE - MOBILE FIRST
+   ============================================ */
+@media (max-width: 600px) {
+  .skin-analysis-header {
+    padding: 1rem;
+  }
+
+  .skin-analysis-header__avatar {
+    width: 60px;
+    height: 60px;
+  }
+
+  .skin-analysis-image-container {
+    max-width: 100%;
+  }
+
+  .skin-analysis-gauge-circle {
+    width: 180px;
+    height: 180px;
+  }
+
+  .skin-analysis-content {
+    padding: 0.5rem;
+    gap: 1rem;
+  }
+
+  .skin-analysis-photos-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .skin-analysis-content {
+    padding: 1rem;
+  }
+
+  .skin-analysis-photos-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+/* ============================================
+   CENTRADO DE BOXES
+   ============================================ */
+.skin-analysis-page .MuiBox-root:not(.personalizada-card):not(.personalizada-image):not(.personalizada-content) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Para Boxes que actúan como flex containers */
+.skin-analysis-centered-flex {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* ============================================
+   UTILIDADES
+   ============================================ */
+.text-center {
+  text-align: center;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
