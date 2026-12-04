@@ -664,7 +664,7 @@ const qStyles = {
 };
 
 // ── ANALYZING SCREEN ──────────────────────────────────────────────────────────
-const AnalyzingScreen = ({ photos, photo, answers, age, skinColor, photoFeatures, onComplete, onBack }) => {
+const AnalyzingScreen = ({ photos, photo, answers, age, skinColor, photoFeatures, onComplete, onBack, dermoFetchPromise }) => {
   const [displayPct, setDisplayPct] = React.useState(0);
   const [phase, setPhase] = React.useState("Iniciando análisis...");
   const [error, setError] = React.useState(null);
@@ -695,15 +695,37 @@ const AnalyzingScreen = ({ photos, photo, answers, age, skinColor, photoFeatures
     setTimeout(() => onComplete(result), 350);
   }, [onComplete]);
 
+  // If a real per-patient ML report (fetched from the moment the patient form was
+  // submitted) resolved in time, it wins over the local kNN estimate — real
+  // measured metrics beat "closest match in a static dataset". Bounded by a short
+  // grace period so a slow/unreachable upstream never blocks the result the user
+  // already waited ~20-35s (the kNN pipeline's own duration) for.
+  const withDermoReport = React.useCallback(async (baseResult) => {
+    if (!dermoFetchPromise) return baseResult;
+    try {
+      const dermoData = await Promise.race([
+        dermoFetchPromise,
+        new Promise(resolve => setTimeout(() => resolve(null), 4000)),
+      ]);
+      if (dermoData && dermoData.report) {
+        const dermoParsed = window.parseDermoReport(dermoData.report, answers || {}, age || 25);
+        return { ...baseResult, ...dermoParsed };
+      }
+    } catch (e) {
+      console.warn('[AnalyzingScreen] dermoFetchPromise error:', e);
+    }
+    return baseResult;
+  }, [dermoFetchPromise, answers, age]);
+
   React.useEffect(() => {
     if (doneRef.current) return;
     doneRef.current = true;
 
-    // Safety: force complete after 35s in case of hang
-    const safety = setTimeout(() => {
+    // Safety: force complete after 65s in case of hang
+    const safety = setTimeout(async () => {
       if (!completedRef.current && !error) {
         const fallback = window.generateAnalysis(answers || {}, skinColor || "Media", age || 25);
-        finish(fallback);
+        finish(await withDermoReport(fallback));
       }
     }, 65000);
 
@@ -718,17 +740,17 @@ const AnalyzingScreen = ({ photos, photo, answers, age, skinColor, photoFeatures
         targetRef.current = pct;
       },
       photoFeatures
-    ).then(result => {
+    ).then(async result => {
       clearTimeout(safety);
-      finish(result);
-    }).catch(err => {
+      finish(await withDermoReport(result));
+    }).catch(async err => {
       clearTimeout(safety);
       if (err.message === 'NO_FACE_DETECTED') {
         setError("No se detectó un rostro en la fotografía. Por favor, vuelve a tomar la foto asegurándote de que tu rostro esté centrado y bien iluminado.");
       } else {
         console.error('[AnalyzingScreen] runMLAnalysis error:', err);
         const fallback = window.generateAnalysis(answers || {}, skinColor || "Media", age || 25);
-        finish(fallback);
+        finish(await withDermoReport(fallback));
       }
     });
 

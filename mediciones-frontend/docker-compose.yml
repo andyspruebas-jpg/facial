@@ -1,0 +1,16 @@
+services:
+  mediciones-frontend:
+    build: .
+    container_name: mediciones-frontend
+    restart: unless-stopped
+    networks:
+      - default
+      - gb-edge
+    ports:
+      - "127.0.0.1:9021:5179"
+
+networks:
+  default: {}
+  gb-edge:
+    external: true
+    name: gb-edge

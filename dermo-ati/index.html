@@ -145,16 +145,16 @@
   <script src="vendor/babel.min.js"></script>
   <script src="vendor/qrcode.min.js"></script>
   <script src="vendor/face-api.min.js"></script>
-  <script src="data/products.js?v=36"></script>
-  <script src="data/ml-data.js?v=36"></script>
-  <script src="data/constants.js?v=36"></script>
-  <script src="data/image-cache.js?v=36"></script>
+<script src="data/products.js?v=39"></script>
+   <script src="https://dermo.ati.com.bo/dermo-ati/data/ml-data.js?v=39"></script>
+   <script src="data/constants.js?v=39"></script>
+   <script src="data/image-cache.js?v=39"></script>
 </head>
 
 <body>
   <script>
     (function () {
-      var V = "36";
+      var V = "39";
       if (localStorage.getItem("_appv") !== V) {
         localStorage.setItem("_appv", V);
         var base = location.pathname;
@@ -164,27 +164,46 @@
   </script>
   <div id="root"></div>
 
-  <script type="text/babel" src="components/cached-image.jsx?v=36"></script>
-  <script type="text/babel" src="components/login.jsx?v=36"></script>
-  <script type="text/babel" src="components/home.jsx?v=36"></script>
-  <script type="text/babel" src="components/analysis-flow.jsx?v=36"></script>
-  <script type="text/babel" src="components/results.jsx?v=36"></script>
-  <script type="text/babel" src="components/report.jsx?v=36"></script>
-  <script type="text/babel" src="components/routine.jsx?v=36"></script>
+  <script type="text/babel" src="components/cached-image.jsx?v=39"></script>
+  <script type="text/babel" src="components/login.jsx?v=39"></script>
+  <script type="text/babel" src="components/home.jsx?v=39"></script>
+  <script type="text/babel" src="components/analysis-flow.jsx?v=39"></script>
+  <script type="text/babel" src="components/quick-form.jsx?v=46"></script>
+  <script type="text/babel" src="components/quick-routine.jsx?v=45"></script>
+  <script type="text/babel" src="components/results.jsx?v=39"></script>
+  <script type="text/babel" src="components/report.jsx?v=39"></script>
+  <script type="text/babel" src="components/routine.jsx?v=39"></script>
 
   <script type="text/babel">
     const App = () => {
       const savedUser = React.useMemo(() => {
         try { return JSON.parse(localStorage.getItem("dermo_ati_session")); } catch { return null; }
       }, []);
-      const [screen, setScreen] = React.useState(savedUser ? "home" : "login");
-      const [user, setUser] = React.useState(savedUser);
+      // Entrada directa desde el navbar de NUBA (?entry=quick): sin login ni
+      // dashboard de Dermo ATI visibles, va derecho al formulario de rutina rápida.
+      const entryQuick = React.useMemo(() => new URLSearchParams(window.location.search).get('entry') === 'quick', []);
+      const autoQuickUser = React.useMemo(() => {
+        const u = window.USERS && window.USERS["adelabarra@ati.com.bo"];
+        return u ? { email: "adelabarra@ati.com.bo", ...u } : null;
+      }, []);
+      // Recarga a mitad de una rutina rápida: se vuelve a la pantalla donde estaba.
+      const quickDraft = React.useMemo(() => (window.quickDraft ? window.quickDraft.load() : {}), []);
+      const resumeRoutine = !!(quickDraft.screen === "routine" && quickDraft.patient && (entryQuick || savedUser));
+      const [screen, setScreen] = React.useState(resumeRoutine ? "routine" : entryQuick ? "quickForm" : (savedUser ? "home" : "login"));
+      const [user, setUser] = React.useState(savedUser || (entryQuick ? autoQuickUser : null));
       const [transition, setTransition] = React.useState(false);
 
-      const [patientData, setPatientData] = React.useState(null);
-      const [photo, setPhoto] = React.useState(null);
+      React.useEffect(() => {
+        if (entryQuick) {
+          document.title = "NUBA · Rutina Rápida";
+          if (!savedUser && autoQuickUser) localStorage.setItem("dermo_ati_session", JSON.stringify(autoQuickUser));
+        }
+      }, []);
+
+      const [patientData, setPatientData] = React.useState(resumeRoutine ? quickDraft.patient : null);
+      const [photo, setPhoto] = React.useState(resumeRoutine ? (quickDraft.patient.photo || null) : null);
       const [answers, setAnswers] = React.useState(null);
-      const [analysis, setAnalysis] = React.useState(null);
+      const [analysis, setAnalysis] = React.useState(resumeRoutine ? { type: "", problems: quickDraft.patient.problems || [], fromDermo: false, fromQuick: true } : null);
       const [recordsToday, setRecordsToday] = React.useState(false);
 
       // Real dermo API data fetched in background during questions
@@ -244,7 +263,16 @@
             window.history.replaceState({ screen: "login" }, "", "");
           } else if (to === "viewPatient") {
             let a;
-            if (data.analysisSnapshot?.surface && data.analysisSnapshot?.deep) {
+            if (data.analysisSnapshot?.fromQuick) {
+              a = { type: "", problems: data.analysisSnapshot.problems || [], fromDermo: false, fromQuick: true };
+              setAnalysis(a);
+              setPatientData(data);
+              setPhoto(null);
+              setScreen("routine");
+              window.history.pushState({ screen: "routine" }, "", "");
+              setTransition(false);
+              return;
+            } else if (data.analysisSnapshot?.surface && data.analysisSnapshot?.deep) {
               a = {
                 type: data.analysisSnapshot.type || data.type,
                 surface: data.analysisSnapshot.surface,
@@ -291,8 +319,9 @@
           const loggedIn = !!userRef.current;
           if (!prev || prev === "login" || prev === "home") {
             if (cur !== "login" && cur !== "home") {
-              setScreen(loggedIn ? "home" : "login");
-              if (loggedIn) window.history.replaceState({ screen: "home" }, "", "");
+              const base = entryQuick ? "quickForm" : "home";
+              setScreen(loggedIn ? base : "login");
+              if (loggedIn) window.history.replaceState({ screen: base }, "", "");
             }
           } else {
             setScreen(prev);
@@ -379,6 +408,29 @@
         navigate("skinType");
       };
 
+      // Rutina Rápida: sin foto ni cuestionario — la vendedora escribe
+      // nombre/edad/preocupaciones y se va directo a armar la rutina.
+      const handleQuickForm = (data) => {
+        const age = parseInt(data.age);
+        const quickAnalysis = { type: "", problems: data.problems || [], fromDermo: false, fromQuick: true };
+        setAnalysis(quickAnalysis);
+        setPatientData(data);
+        setPhoto(data.photo || null);
+        window.quickDraft.save({ screen: "routine", patient: data, routine: null });
+        const newPatient = {
+          name: data.name, age, phone: data.phone || "", skinColor: "",
+          date: new Date().toISOString().split("T")[0],
+          type: "", rating: "", sucursal: data.sucursal || "",
+          sala: user.sala === "all" ? "nuba" : user.sala,
+          photo: data.photo || null, fromDermo: false,
+          analysisSnapshot: { problems: data.problems || [], fromQuick: true, capturedAt: new Date().toISOString() }
+        };
+        window.saveDermoPatient(newPatient).then(saved => {
+          if (saved) setPatients(prev => [saved, ...prev]);
+        });
+        navigate("routine");
+      };
+
       const screenStyle = {
         width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden",
         opacity: transition ? 0 : 1, transition: "opacity 0.15s ease",
@@ -399,7 +451,7 @@
             {screen === "records" && user && <RecordsScreen
               patients={getVisiblePatients()}
               user={user}
-              onBack={() => navigate("home")}
+              onBack={() => navigate(entryQuick ? "quickForm" : "home")}
               onSelect={(p) => navigate("viewPatient", p)}
               initialDateFilter={recordsToday}
               realPatientIds={new Set(patients.map(p => p.id))}
@@ -413,6 +465,7 @@
               }}
             />}
             {screen === "patientForm" && <PatientForm onNext={handlePatientForm} onBack={() => navigate("home")} userSala={user?.sala} theme={theme} />}
+            {screen === "quickForm" && <QuickPatientForm onNext={handleQuickForm} onBack={() => entryQuick ? window.close() : navigate("home")} onRecords={() => { setRecordsToday(false); navigate("records"); }} theme={theme} />}
             {screen === "camera" && <CameraScreen onCapture={handlePhoto} onBack={() => navigate("patientForm")} />}
             {screen === "questions" && <QuestionsScreen onComplete={handleQuestions} onBack={() => navigate("camera")} />}
             {screen === "analyzing" && <AnalyzingScreen
@@ -422,12 +475,14 @@
               age={parseInt(patientData?.age)}
               skinColor={patientData?.skinColor}
               photoFeatures={photoFeaturesRef.current}
+              dermoFetchPromise={dermoPromiseRef.current}
               onComplete={handleAnalysisComplete}
               onBack={() => navigate("camera")}
             />}
             {screen === "skinType" && analysis && <SkinTypeScreen analysis={analysis} onContinue={() => navigate("report")} theme={theme} />}
-            {screen === "report" && analysis && patientData && <AnalysisReport patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate("home")} onRoutine={() => navigate("routine")} theme={theme} />}
-            {screen === "routine" && analysis && patientData && <RoutineCreator patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate("report")} theme={theme} userSala={user?.sala === "all" ? "nuba" : user?.sala} />}
+            {screen === "report" && analysis && patientData && <AnalysisReport patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate(entryQuick ? "records" : "home")} onRoutine={() => navigate("routine")} theme={theme} />}
+            {screen === "routine" && analysis && analysis.fromQuick && patientData && <QuickRoutineCreator patient={patientData} problems={analysis.problems} onBack={() => { if (!patientData?.id) window.quickDraft.save({ screen: "form" }); navigate(patientData?.id ? "records" : "quickForm"); }} theme={theme} />}
+            {screen === "routine" && analysis && !analysis.fromQuick && patientData && <RoutineCreator patient={patientData} analysis={analysis} photo={photo} onBack={() => navigate("report")} theme={theme} userSala={user?.sala === "all" ? "nuba" : user?.sala} />}
           </div>
         </div>
       );

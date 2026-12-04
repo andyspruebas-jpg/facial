@@ -17,6 +17,15 @@ OPENAI_IMAGE_QUALITY=low
 OPENAI_IMAGE_SIZE=1024x1536
 ```
 
+Para exportación de datos ML (`scripts/exportDermoML.js`), agrega también:
+
+```bash
+DERMO_API_TOKEN=your_bearer_token_here
+DERMO_API_JGBM=your_org_id_here
+# Opcional (default: http://localhost:9345)
+DERMO_API_BASE_URL=http://localhost:9345
+```
+
 Las imágenes generadas se cachean localmente en `aisia-backend/generated/skin-predictions/`.
 
 ## 🚀 Instalación

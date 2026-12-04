@@ -1,0 +1,56 @@
+services:
+  aisia-backend:
+    build: .
+    container_name: aisia-backend
+    restart: unless-stopped
+    cpus: "1.0"
+    mem_limit: 1g
+    memswap_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - face-aging
+    networks:
+      - default
+      - gb-edge
+    ports:
+      - "127.0.0.1:9006:9345"
+    env_file:
+      - .env
+    environment:
+      - FACE_AGING_SERVICE_URL=http://face-aging:9346
+    volumes:
+      - ../dermo-ati:/app/dermo-ati
+      - ../facedetect:/app/facedetect
+      - ../aisia-frontend/dist:/app/aisia-frontend/dist
+      - ../public:/app/public
+      - ./cache.db:/app/aisia-backend/cache.db
+      - ./data:/app/aisia-backend/data
+      - ./legacy-accounts.json:/app/aisia-backend/legacy-accounts.json:ro
+      - ./generated:/app/aisia-backend/generated
+      - ./public:/app/aisia-backend/public
+      - ./.env:/app/aisia-backend/.env:ro
+
+  face-aging:
+    build: ./face_aging
+    container_name: face-aging
+    restart: unless-stopped
+    cpus: "1.5"
+    mem_limit: 2g
+    memswap_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "127.0.0.1:9007:9346"
+
+networks:
+  default: {}
+  gb-edge:
+    external: true
+    name: gb-edge

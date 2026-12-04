@@ -52,6 +52,13 @@ const HomeScreen = ({ user, onNavigate, patients, theme }) => {
           <h3 style={homeStyles.actionTitle}>Catálogo</h3>
           <p style={homeStyles.actionDesc}>Ver todos los productos</p>
         </button>
+        <button style={{...homeStyles.actionCard, flex:"0 0 auto", width:"calc(50% - 6px)"}} onClick={() => onNavigate("quickForm")}>
+          <div style={{...homeStyles.actionIcon, background: "rgba(52,211,153,0.1)", borderColor: "rgba(52,211,153,0.3)"}}>
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 6v20M6 16h20" stroke="#34D399" strokeWidth="1.8" strokeLinecap="round"/><rect x="4" y="4" width="24" height="24" rx="8" stroke="#34D399" strokeWidth="1.2" opacity="0.4"/></svg>
+          </div>
+          <h3 style={homeStyles.actionTitle}>Rutina Rápida</h3>
+          <p style={homeStyles.actionDesc}>Sin foto: solo datos y preocupaciones</p>
+        </button>
       </div>
 
       <div style={homeStyles.recentSection} className="anim-fade-up" >

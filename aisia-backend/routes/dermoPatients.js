@@ -2,6 +2,7 @@ import express from 'express'
 import Database from 'better-sqlite3'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { spawn } from 'child_process'
 
 const router = express.Router()
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -29,6 +30,12 @@ db.exec(`
 `)
 db.exec(`CREATE INDEX IF NOT EXISTS idx_dp_sala ON dermo_patients(sala)`)
 db.exec(`CREATE INDEX IF NOT EXISTS idx_dp_created ON dermo_patients(created_at DESC)`)
+
+function triggerMLExport() {
+  const scriptPath = path.join(__dirname, '../scripts/exportDermoML.js')
+  const proc = spawn('node', [scriptPath], { detached: true, stdio: 'ignore' })
+  proc.unref()
+}
 
 // GET /api/dermo-patients?sala=nuba|chavez|all
 router.get('/', (req, res) => {
@@ -73,6 +80,7 @@ router.post('/', (req, res) => {
       p.photo ?? null
     )
     const row = db.prepare('SELECT * FROM dermo_patients WHERE id = ?').get(result.lastInsertRowid)
+    triggerMLExport()
     res.json({ success: true, patient: rowToPatient(row) })
   } catch (e) {
     console.error('[DermoPatients] POST error:', e)

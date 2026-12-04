@@ -1,0 +1,25 @@
+services:
+  mediciones-dermo-proxy:
+    image: caddy:2-alpine
+    container_name: mediciones-dermo-proxy
+    restart: unless-stopped
+    cpus: "0.5"
+    mem_limit: 256m
+    memswap_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - gb-edge
+    ports:
+      - "127.0.0.1:9021:5179"
+    volumes:
+      - ../aisia-frontend/dist:/srv/aisia-frontend:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+networks:
+  gb-edge:
+    external: true
+    name: gb-edge

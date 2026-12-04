@@ -1,0 +1,9 @@
+node_modules
+*.log
+cache.db
+cache.db-shm
+cache.db-wal
+generated
+.env
+legacy-accounts.json
+data

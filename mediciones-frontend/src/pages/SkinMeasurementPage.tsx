@@ -437,7 +437,7 @@ export default function SkinMeasurementPage() {
     }
 
     // ZIP API uses port 9340 as per requirement
-    const url = `http://47.89.254.85:9340/api/mojing/ExportImagesZip?hyxm=${encodeURIComponent(hyxm)}&hyid=${encodeURIComponent(hyid)}&cfxh=${encodeURIComponent(cfxh)}&xtyy=Spanish`;
+    const url = `/aisia-files/api/mojing/ExportImagesZip?hyxm=${encodeURIComponent(hyxm)}&hyid=${encodeURIComponent(hyid)}&cfxh=${encodeURIComponent(cfxh)}&xtyy=Spanish`;
 
     try {
       setLoading(true);

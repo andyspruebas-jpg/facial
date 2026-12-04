@@ -11,7 +11,11 @@
  */
 
 import { Router } from 'express'
-import { getCached, setCached, invalidatePattern, clearAll, getStats } from './db.js'
+import { getCached, setCached, invalidatePattern, clearAll, getStats, pruneExpired, enforceMaxSize } from './db.js'
+import { CANONICAL_JCLX_CODES } from './skinMetricCodes.js'
+import { recordShadowSession, lookupShadowSession, extractIdentity } from './shadowSessions.js'
+import { verifyLegacyLogin } from './legacyAuth.js'
+import { createOwnSession, lookupOwnSession } from './ownSessions.js'
 
 const router = Router()
 
@@ -47,6 +51,26 @@ function getTtl(apiPath) {
   return DEFAULT_TTL
 }
 
+// Volatile params that change per-request and must be stripped from cache keys
+const VOLATILE_PARAMS = ['_t', '_', 'timestamp', 'nonce', 'rand', 'cb']
+
+function stableCacheKey(targetBase, apiPath, query) {
+  const q = { ...query }
+  VOLATILE_PARAMS.forEach(k => delete q[k])
+  // Also strip _t from JSON-encoded params (e.g. ?json={"_t":1234,...})
+  if (q.json) {
+    try {
+      const parsed = JSON.parse(q.json)
+      VOLATILE_PARAMS.forEach(k => delete parsed[k])
+      q.json = JSON.stringify(parsed)
+    } catch {}
+  }
+  const qs = new URLSearchParams(
+    Object.keys(q).sort().map(k => [k, q[k]])
+  ).toString()
+  return `GET:${targetBase}${apiPath}${qs ? '?' + qs : ''}`
+}
+
 // Invalidation map: if a POST path contains these strings, clear related GET caches
 const INVALIDATION_MAP = [
   { trigger: 'Cpxxk',      pattern: 'GetProductList'     },
@@ -67,6 +91,47 @@ function buildHeaders(req) {
   return headers
 }
 
+function checkReportCompleteness(data) {
+  const issues = []
+  const report = data?.api_data ?? data
+  const sc = report?.sc?.ScoresSc
+  const bc = report?.bc?.ScoresBc
+  if (!Array.isArray(sc) || sc.length === 0) issues.push('sc.ScoresSc missing/empty')
+  if (!Array.isArray(bc) || bc.length === 0) issues.push('bc.ScoresBc missing/empty')
+  const items = [...(sc || []), ...(bc || [])]
+  const seenCodes = new Set(items.map(i => i.jclx))
+  const missingCodes = CANONICAL_JCLX_CODES.filter(c => !seenCodes.has(c))
+  if (missingCodes.length > 0) issues.push(`missing jclx codes: ${missingCodes.join(',')}`)
+  const badValues = items.filter(i => i.jcz == null || isNaN(parseFloat(i.jcz)))
+  if (badValues.length > 0) issues.push(`${badValues.length} item(s) with unparseable jcz`)
+  return issues
+}
+
+// Fase A — solo observabilidad. No modifica req/res, no bloquea nada.
+// Se llama al principio de proxyGet/proxyPost para que quede contabilizada
+// absolutamente toda request (cache hit, cache miss, o error), no solo las
+// que llegan a golpear el dispositivo real.
+function logObservability(req, apiPath, query) {
+  try {
+    const auth = req.headers.authorization || ''
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null
+    const shadow = lookupShadowSession(token)
+    const own = !shadow ? lookupOwnSession(token) : null
+    const sessionType = shadow ? 'aisia' : (own ? 'legacy' : 'none')
+    const expected = shadow?.jgbm ?? own?.jgbm
+    const { jgbm: sentJgbm } = extractIdentity(query)
+    const jgbmMatch = expected
+      ? (sentJgbm ? String(sentJgbm === expected) : 'n/a')
+      : 'n/a'
+    console.log(
+      `[Observability] ${req.method} ${apiPath} | token=${token ? 'presente' : 'ausente'} | ` +
+      `session=${sessionType} | jgbm_match=${jgbmMatch}`
+    )
+  } catch (err) {
+    console.error('[Observability] error al registrar (no afecta la respuesta):', err.message)
+  }
+}
+
 function buildMultipartHeaders(req) {
   const headers = {}
   if (req.headers.authorization) headers['Authorization'] = req.headers.authorization
@@ -76,9 +141,11 @@ function buildMultipartHeaders(req) {
 }
 
 async function proxyGet(targetBase, apiPath, query, req, res) {
+  logObservability(req, apiPath, query)
+
   const qs = new URLSearchParams(query).toString()
   const url = `${targetBase}${apiPath}${qs ? '?' + qs : ''}`
-  const cacheKey = `GET:${targetBase}${apiPath}${qs ? '?' + qs : ''}`
+  const cacheKey = stableCacheKey(targetBase, apiPath, query)
 
   // Skip cache for login
   const skipCache = apiPath.includes('Login') || apiPath.includes('login')
@@ -91,25 +158,41 @@ async function proxyGet(targetBase, apiPath, query, req, res) {
     }
   }
 
-  console.log(`[Cache MISS] ${apiPath} → ${url}`)
+  console.log(`[Cache MISS] GET ${apiPath}`)
   try {
-    const response = await fetch(url, { headers: buildHeaders(req) })
+    const response = await fetch(url, { headers: buildHeaders(req), signal: AbortSignal.timeout(30_000) })
     const data = await response.json()
+    if (apiPath.includes('webmanage/Login') && data?.api_data?.access_token) {
+      // Solo tras una respuesta real y exitosa de AISIA — nunca para el bypass client-side.
+      recordShadowSession(data.api_data.access_token, {
+        username: query.username,
+        jgbm: data.api_data.jgbm,
+        rybm: data.api_data.rybm,
+      })
+    }
+    if (apiPath.includes('GetReportResultItemNew')) {
+      const issues = checkReportCompleteness(data)
+      if (issues.length > 0) {
+        console.warn(`[Completeness] ${apiPath} incomplete: ${issues.join('; ')}`)
+      }
+    }
     if (!skipCache && response.ok) {
       setCached(cacheKey, data, getTtl(apiPath))
     }
     res.status(response.status).json(data)
   } catch (err) {
-    console.error(`[Proxy GET error] ${url}:`, err.message)
+    console.error(`[Proxy GET error] GET ${apiPath}:`, err.message)
     res.status(502).json({ success: false, error: 'Remote API unreachable', detail: err.message })
   }
 }
 
 async function proxyPost(targetBase, apiPath, query, req, res) {
+  logObservability(req, apiPath, query)
+
   const qs = new URLSearchParams(query).toString()
   const url = `${targetBase}${apiPath}${qs ? '?' + qs : ''}`
 
-  console.log(`[Proxy POST] ${apiPath} → ${url}`)
+  console.log(`[Proxy POST] POST ${apiPath}`)
 
   const contentType = req.headers['content-type'] || ''
   const isMultipart = contentType.includes('multipart/form-data')
@@ -148,12 +231,33 @@ async function proxyPost(targetBase, apiPath, query, req, res) {
 
     res.status(response.status).json(data)
   } catch (err) {
-    console.error(`[Proxy POST error] ${url}:`, err.message)
+    console.error(`[Proxy POST error] POST ${apiPath}:`, err.message)
     res.status(502).json({ success: false, error: 'Remote API unreachable', detail: err.message })
   }
 }
 
 // ─── /remote-api/* ───────────────────────────────────────────────────────────
+
+// Ruta específica de Login — DEBE ir antes del wildcard de abajo para que
+// Express la intercepte a ella primero (match por orden de registro).
+router.get('/remote-api/api/webmanage/Login', (req, res) => {
+  const legacy = verifyLegacyLogin(req.query.username, req.query.password)
+  if (legacy) {
+    logObservability(req, '/api/webmanage/Login', req.query)
+    const session = createOwnSession({ username: req.query.username, ...legacy })
+    console.log(`[LegacyLogin] sesión propia creada (role=${legacy.role})`)
+    return res.json({
+      api_code: '1',
+      api_message: 'Api调用成功',
+      api_data: { access_token: session.token, jgbm: legacy.jgbm, rybm: legacy.rybm },
+      HasError: false,
+      success: true,
+    })
+  }
+  // No es cuenta legacy → comportamiento EXACTAMENTE igual al actual
+  // (incluye la shadow session de Fase A, dentro de proxyGet).
+  return proxyGet(REMOTE_API, '/api/webmanage/Login', req.query, req, res)
+})
 
 router.get('/remote-api/*', (req, res) => {
   const apiPath = '/' + req.params[0]
@@ -181,6 +285,13 @@ router.post('/skin-api/*', (req, res) => {
 
 router.get('/cache/stats', (_req, res) => {
   res.json(getStats())
+})
+
+router.post('/cache/prune', (_req, res) => {
+  const expired = pruneExpired()
+  const capped = enforceMaxSize()
+  console.log(`[Cache] Prune: ${expired} expired + ${capped} excess removed`)
+  res.json({ success: true, expired, capped, stats: getStats() })
 })
 
 router.post('/cache/sync', (_req, res) => {

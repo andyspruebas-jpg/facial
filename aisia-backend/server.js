@@ -5,6 +5,7 @@
 
 import express from 'express'
 import cors from 'cors'
+import compression from 'compression'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { extractRecommendedProducts } from './extractProducts.js'
@@ -27,6 +28,7 @@ const PORT = process.env.PORT || 9345
 app.set('trust proxy', 1)
 
 // Middleware
+app.use(compression())
 app.use(cors())
 // Skip json/urlencoded parsing for multipart requests (file uploads) so raw stream stays intact for proxying
 app.use((req, res, next) => {
@@ -51,6 +53,26 @@ app.use((req, res, next) => {
   } else {
     next()
   }
+})
+
+// Servir AISIA frontend (Vite build) — assets hashed con cache largo, HTML sin cache
+const aisiaDistDir = path.join(__dirname, '../aisia-frontend/dist')
+app.use('/aisia', express.static(aisiaDistDir, {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+    } else {
+      // Vite genera filenames con hash → safe para cache largo
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    }
+  }
+}))
+// SPA fallback: any /aisia/* path not matched → serve index.html
+app.get('/aisia/*', (_req, res) => {
+  res.sendFile(path.join(aisiaDistDir, 'index.html'))
+})
+app.get('/aisia', (_req, res) => {
+  res.sendFile(path.join(aisiaDistDir, 'index.html'))
 })
 
 // Servir facedetect (face-api.js models y scripts)
@@ -100,6 +122,28 @@ app.use('/rutinas', express.static(rutinasPublicDir, {
     res.setHeader('Content-Disposition', `inline; filename="${safeFilename}"`)
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Cache-Control', 'public, max-age=300')
+  },
+}))
+
+// Servir página de descarga de la app AISIA (para el QR de la tienda)
+const descargarAppDir = path.join(__dirname, 'public/descargar-app')
+app.use('/descargar-app', express.static(descargarAppDir, {
+  setHeaders: (res, filePath) => {
+    const lowerFilePath = filePath.toLowerCase()
+
+    if (lowerFilePath.endsWith('.apk')) {
+      const safeFilename = path.basename(filePath).replace(/"/g, '')
+      res.setHeader('Content-Type', 'application/vnd.android.package-archive')
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`)
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('Cache-Control', 'public, max-age=300')
+      return
+    }
+
+    if (lowerFilePath.endsWith('.html')) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8')
+      res.setHeader('Cache-Control', 'public, max-age=300')
+    }
   },
 }))
 
@@ -198,6 +242,12 @@ app.post('/extract-from-legacy-page', async (req, res) => {
     console.error('[Backend] Error:', error.message)
     res.json({ success: false, error: error.message })
   }
+})
+
+// Diagnóstico temporal: el frontend reporta errores JS + User-Agent aquí (se ven en pm2).
+app.get('/api/clientlog', (req, res) => {
+  console.log('[CLIENTLOG]', String(req.query.m || '').slice(0, 600))
+  res.status(204).end()
 })
 
 // 404 handler

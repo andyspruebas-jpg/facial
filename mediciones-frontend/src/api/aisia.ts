@@ -1,4 +1,4 @@
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://47.89.254.85:9344";
+const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "/aisia-api";
 
 export function buildJsonParam(payload: any) {
   return encodeURIComponent(JSON.stringify(payload));
@@ -59,7 +59,7 @@ export async function loginAisia({
   const data = await response.json();
 
   if (!data?.api_data?.access_token) {
-    throw new Error(data?.message || data?.msg || "Credenciales incorrectas o respuesta inesperada del servidor.");
+    throw new Error(data?.api_message || data?.message || data?.msg || "Credenciales incorrectas o respuesta inesperada del servidor.");
   }
 
   const apiData = data.api_data;

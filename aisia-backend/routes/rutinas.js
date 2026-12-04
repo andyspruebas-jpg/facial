@@ -6,34 +6,24 @@
 import express from 'express'
 import fs from 'fs'
 import path from 'path'
+import dns from 'dns/promises'
+import net from 'net'
 import { fileURLToPath } from 'url'
 import {
   getSkinPredictionSnapshot,
   queueSkinPredictionRender,
 } from '../services/skinPredictionService.js'
+import { applyLetterhead } from '../services/letterhead.js'
 
 const router = express.Router()
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const ALLOWED_IMAGE_PROXY_HOSTS = [
-  'aliyuncs.com',
-  'oss-accelerate.aliyuncs.com',
-  'skin1004.com',
-  'best.com.bo',
-  'tocobo.mx',
-  'finelook.com',
-  'cuddluxe.com',
-  'cdn.shopify.com',
-  'images.unsplash.com',
-  'scene7.com',
-  'm.media-amazon.com',
-  'beautitu.com',
-  'farmacorp.com',
-  'youngmi.mx',
-  'yesstyle.com',
-  'unniebeauty.cl',
-]
+// In-memory cache for proxy-image — product image URLs are stable
+const imageProxyCache = new Map() // url → { dataUrl, expiresAt }
+const IMAGE_PROXY_TTL = 60 * 60 * 1000 // 1 hour
+
+const MAX_PROXY_REDIRECTS = 4
 
 // Ruta a la carpeta public/rutinas (fuera de aisia-backend)
 const rutinasDir = path.join(__dirname, '../../public/rutinas')
@@ -84,14 +74,92 @@ function parsePdfBuffer(pdfBase64) {
   return pdfBuffer
 }
 
-function isAllowedProxyHost(hostname) {
-  const normalizedHostname = String(hostname || '').toLowerCase().trim()
-  if (!normalizedHostname) return false
+// ─── SSRF guard ──────────────────────────────────────────────────────────────
+// The image proxy accepts arbitrary product-image hosts (catalog images live on
+// dozens of third-party CDNs). To stay safe we forbid any host that resolves to
+// a private / loopback / link-local / reserved IP, and we re-validate on every
+// redirect hop (see safeProxyFetch).
+function ipv4ToInt(ip) {
+  const p = ip.split('.').map(Number)
+  return ((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3]
+}
 
-  return ALLOWED_IMAGE_PROXY_HOSTS.some(
-    (allowedHost) =>
-      normalizedHostname === allowedHost || normalizedHostname.endsWith(`.${allowedHost}`)
+function isPrivateIPv4(ip) {
+  const n = ipv4ToInt(ip)
+  const inRange = (a, b) => n >= ipv4ToInt(a) && n <= ipv4ToInt(b)
+  return (
+    inRange('0.0.0.0', '0.255.255.255') ||
+    inRange('10.0.0.0', '10.255.255.255') ||
+    inRange('100.64.0.0', '100.127.255.255') ||
+    inRange('127.0.0.0', '127.255.255.255') ||
+    inRange('169.254.0.0', '169.254.255.255') ||
+    inRange('172.16.0.0', '172.31.255.255') ||
+    inRange('192.0.0.0', '192.0.0.255') ||
+    inRange('192.0.2.0', '192.0.2.255') ||
+    inRange('192.168.0.0', '192.168.255.255') ||
+    inRange('198.18.0.0', '198.19.255.255') ||
+    inRange('224.0.0.0', '255.255.255.255')
   )
+}
+
+function isPrivateIPv6(ip) {
+  const a = ip.toLowerCase()
+  if (a === '::1' || a === '::') return true
+  if (a.startsWith('fe80') || a.startsWith('fc') || a.startsWith('fd')) return true
+  const mapped = a.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped) return isPrivateIPv4(mapped[1])
+  return false
+}
+
+function isPrivateIp(ip) {
+  const version = net.isIP(ip)
+  if (version === 4) return isPrivateIPv4(ip)
+  if (version === 6) return isPrivateIPv6(ip)
+  return true // unparseable → treat as unsafe
+}
+
+async function assertPublicHost(hostname) {
+  const host = String(hostname || '').trim()
+  if (!host) throw new Error('Host vacío')
+
+  if (net.isIP(host)) {
+    if (isPrivateIp(host)) throw new Error(`Host no permitido (IP privada): ${host}`)
+    return
+  }
+
+  const records = await dns.lookup(host, { all: true })
+  if (!records.length) throw new Error(`No se pudo resolver el host: ${host}`)
+  for (const { address } of records) {
+    if (isPrivateIp(address)) {
+      throw new Error(`Host resuelve a una IP privada: ${host} → ${address}`)
+    }
+  }
+}
+
+// fetch() that validates every redirect hop against the SSRF guard.
+async function safeProxyFetch(startUrl) {
+  let currentUrl = startUrl
+  for (let hop = 0; hop <= MAX_PROXY_REDIRECTS; hop++) {
+    const parsed = new URL(currentUrl)
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      throw new Error('Solo se permiten URLs http/https')
+    }
+    await assertPublicHost(parsed.hostname)
+
+    const response = await fetch(currentUrl, {
+      headers: buildRequestHeaders(currentUrl),
+      redirect: 'manual',
+    })
+
+    const location = response.headers.get('location')
+    if (response.status >= 300 && response.status < 400 && location) {
+      currentUrl = new URL(location, currentUrl).toString()
+      continue
+    }
+
+    return { response, finalUrl: currentUrl }
+  }
+  throw new Error('Demasiadas redirecciones')
 }
 
 function normalizeProxyUrl(rawUrl) {
@@ -107,19 +175,27 @@ function normalizeProxyUrl(rawUrl) {
     throw new Error('Solo se permiten URLs http/https')
   }
 
-  if (!isAllowedProxyHost(parsedUrl.hostname)) {
-    throw new Error(`Host no permitido: ${parsedUrl.hostname}`)
-  }
-
   return parsedUrl.toString()
 }
 
 function buildRequestHeaders(resourceUrl) {
   const origin = new URL(resourceUrl).origin
   return {
-    'User-Agent': 'Mozilla/5.0 (compatible; AISIA-Backend/1.0)',
-    Referer: `${origin}/`,
+    // Mimic a real Chrome request. Some product CDNs (e.g. WordPress behind a
+    // WAF) return 403 to non-browser clients, so a minimal header set silently
+    // fails for images that load fine in the app's <img>. Full browser headers
+    // pass those checks.
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
     Accept: 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+    'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
+    Referer: `${origin}/`,
+    'sec-ch-ua': '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+    'sec-ch-ua-mobile': '?0',
+    'sec-ch-ua-platform': '"Windows"',
+    'Sec-Fetch-Dest': 'image',
+    'Sec-Fetch-Mode': 'no-cors',
+    'Sec-Fetch-Site': 'same-origin',
   }
 }
 
@@ -138,10 +214,9 @@ function extractImageUrlFromHtml(html, pageUrl) {
     if (!candidate) continue
 
     try {
-      const resolvedUrl = new URL(candidate, pageUrl).toString()
-      const parsedResolvedUrl = new URL(resolvedUrl)
-      if (isAllowedProxyHost(parsedResolvedUrl.hostname)) {
-        return resolvedUrl
+      const resolvedUrl = new URL(candidate, pageUrl)
+      if (['http:', 'https:'].includes(resolvedUrl.protocol)) {
+        return resolvedUrl.toString()
       }
     } catch {
       continue
@@ -156,17 +231,13 @@ async function fetchImageAsDataUrl(resourceUrl, depth = 0) {
     throw new Error('No se pudo resolver una imagen válida desde el recurso')
   }
 
-  const response = await fetch(resourceUrl, {
-    headers: buildRequestHeaders(resourceUrl),
-    redirect: 'follow',
-  })
+  const { response, finalUrl } = await safeProxyFetch(resourceUrl)
 
   if (!response.ok) {
     throw new Error(`Error ${response.status} al cargar recurso remoto`)
   }
 
   const contentType = response.headers.get('content-type') || ''
-  const finalUrl = response.url || resourceUrl
 
   if (contentType.startsWith('image/')) {
     const arrayBuffer = await response.arrayBuffer()
@@ -209,8 +280,16 @@ router.get('/proxy-image', async (req, res) => {
 
     const normalizedUrl = normalizeProxyUrl(url)
 
+    // Serve from in-memory cache if fresh
+    const hit = imageProxyCache.get(normalizedUrl)
+    if (hit && Date.now() < hit.expiresAt) {
+      return res.json({ dataUrl: hit.dataUrl, success: true })
+    }
+
     console.log('[ProxyImage] Fetching:', normalizedUrl.slice(0, 140))
     const dataUrl = await fetchImageAsDataUrl(normalizedUrl)
+
+    imageProxyCache.set(normalizedUrl, { dataUrl, expiresAt: Date.now() + IMAGE_PROXY_TTL })
 
     res.json({ dataUrl, success: true })
   } catch (error) {
@@ -411,6 +490,14 @@ router.post('/generar', async (req, res) => {
         success: false,
         message: 'El PDF recibido no tiene un formato válido'
       })
+    }
+
+    try {
+      pdfBuffer = await applyLetterhead(pdfBuffer)
+      console.log('[Rutinas] 🖼️ Hoja membretada aplicada')
+    } catch (letterheadError) {
+      const message = letterheadError instanceof Error ? letterheadError.message : letterheadError
+      console.error('[Rutinas] ⚠️ No se pudo aplicar la hoja membretada, se guarda el PDF original:', message)
     }
 
     // Guardar archivo

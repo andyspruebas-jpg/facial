@@ -1,6 +1,6 @@
 import { authHeaders } from './aisia';
 
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://47.89.254.85:9344";
+const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "/aisia-api";
 
 // Types for the API responses
 export interface UniqueValueItem {
